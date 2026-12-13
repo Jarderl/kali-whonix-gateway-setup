@@ -1,5 +1,8 @@
 # 🛡️ Kali Linux + Whonix Gateway (Anonimato e Roteamento Tor)
 
+![Arquitetura Kali Linux + Whonix Gateway](arquitetura.jpg)
+
+
 Guia prático para configurar o **Kali Linux** roteando 100% do seu tráfego de rede através do **Whonix-Gateway** na rede Tor, evitando vazamentos de IP real e DNS.
 
 ---
