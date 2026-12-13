@@ -106,3 +106,91 @@ Para garantir que o isolamento está funcionando sem vazamentos:
 * **Sempre inicie o `Whonix-Gateway` primeiro** e aguarde a conexão Tor estabilizar antes de ligar o Kali Linux.
 * Nunca adicione uma segunda placa de rede em modo *NAT* ou *Bridge* na VM do Kali enquanto estiver usando este setup, para evitar vazamento de tráfego fora do túnel Tor.
 * Lembre-se de alterar a senha padrão do Kali (`passwd`) e do Whonix-Gateway (`sudo passwd user`).
+
+# 🛡️ Kali + Whonix Gateway
+
+Roteamento anônimo forçando **100% do tráfego do Kali Linux** pela **Rede Tor** através do **Whonix-Gateway**, sem vazamento de IP real ou DNS.
+
+![Arquitetura Kali Linux + Whonix Gateway](arquitetura.jpg)
+
+---
+
+## 🏗️ Arquitetura e Fluxo de Rede
+
+O ambiente isola completamente a máquina de trabalho (**Kali Linux**) da internet externa, obrigando toda a comunicação a passar por um roteador virtual dedicado (**Whonix-Gateway**).
+
+| Componente | Função no Ambiente | Configuração de Rede |
+| :--- | :--- | :--- |
+| **Kali Linux** | *Workstation VM* (máquina de trabalho sem saída direta) | **Adaptador 1:** Rede Interna (`Whonix`)<br>**IP:** `10.152.152.11` |
+| **Whonix-Gateway** | Roteador isolado que força o tráfego para o Tor | **Adaptador 1:** NAT (saída externa)<br>**Adaptador 2:** Rede Interna (`Whonix`)<br>**IP Interno:** `10.152.152.10` |
+| **Rede Tor** | Circuitos criptografados com múltiplos nós de salto | Oculta o IP real do host e anonimiza o tráfego |
+| **Internet** | Destino externo | Enxerga apenas o IP de saída da rede Tor |
+
+---
+
+## 📥 Links Oficiais para Download
+
+Antes de começar, baixe o virtualizador e as imagens oficiais das Máquinas Virtuais:
+
+* **VirtualBox:** [Download Oracle VirtualBox](https://virtualbox.org)
+* **Whonix-Gateway (OVA):** [Download Whonix para VirtualBox](https://whonix.org) *(Ao importar o `.ova`, você pode desmarcar a `Whonix-Workstation` e importar apenas o `Whonix-Gateway`).*
+* **Kali Linux (VM):** [Download Kali Linux Virtual Machines](https://kali.org) *(Baixe a versão pré-construída para **VirtualBox**).*
+
+---
+
+## 🚀 Fluxo de Configuração (Passo a Passo)
+
+### 1️⃣ Iniciar o Whonix-Gateway (Conectar 100% à rede Tor primeiro)
+
+1. No VirtualBox, vá em **Arquivo > Importar Appliance** (`Ctrl + I`) e importe o arquivo `.ova` do Whonix.
+2. Abra as **Configurações > Rede** da VM **Whonix-Gateway** e confirme os dois adaptadores:
+   * **Adaptador 1:** Habilitado como **NAT** (`nat-saida-tor`).
+   * **Adaptador 2:** Habilitado como **Rede Interna** com o nome `Whonix` (`rede-interna-whonix`).
+3. Inicie a VM **Whonix-Gateway**, conclua a configuração inicial na tela e aguarde a conexão com a **Rede Tor atingir 100%**.
+
+---
+
+### 2️⃣ Configurar Rede no Kali Linux (IP manual, Gateway e DNS `.10`)
+
+1. Extraia o arquivo `.7z` do Kali Linux e adicione o arquivo `.vbox` no VirtualBox (**Máquina > Adicionar** ou `Ctrl + A`).
+2. Abra as **Configurações > Rede** da VM **Kali Linux**:
+   * **Adaptador 1:** Altere de *NAT* para **Rede Interna** (`Internal Network`) e selecione o nome `Whonix`.
+   * *Importante:* Mantenha apenas este adaptador ativo (sem NAT direto no Kali).
+3. Inicie o Kali Linux (usuário padrão: `kali` / senha: `kali`).
+4. Configure o IP estático manualmente via **Gerenciador de Rede** (ícone no canto superior direito > **Editar Conexões** > **Wired connection 1** > **Configurações IPv4** > **Método: Manual**) ou via terminal:
+
+```bash
+sudo nmcli con mod "Wired connection 1" ipv4.addresses 10.152.152.11/18 ipv4.gateway 10.152.152.10 ipv4.dns 10.152.152.10 ipv4.method manual
+sudo nmcli con up "Wired connection 1"
+```
+
+---
+
+### 3️⃣ Instalar o Tor Browser e Validar Anonimato
+
+Com o Kali conectado à rede interna do Whonix-Gateway, instale e inicie o **Tor Browser**:
+
+```bash
+sudo apt update && sudo apt install -y torbrowser-launcher
+torbrowser-launcher
+```
+
+#### Testes de Validação (IP e DNS Leak)
+* **Pelo Terminal:** Verifique se a saída confirma o uso da rede Tor:
+  ```bash
+  curl https://torproject.org
+  ```
+  *(O resultado esperado é `"IsTor":true`).*
+* **Pelo Navegador:** Abra o **Tor Browser** e acesse [check.torproject.org](https://torproject.org) para confirmar que sua navegação está protegida.
+
+---
+
+## 🛡️ Defesa em Camadas (Boas Práticas)
+
+* ✅ **100% tráfego via Tor:** Todo pacote enviado pelo Kali passa obrigatoriamente pelo gateway `10.152.152.10`.
+* ✅ **Sem IP real exposto:** O destino final na internet registra somente o nó de saída da rede Tor.
+* ✅ **Isolamento entre VMs:** O Kali não possui acesso direto à placa de rede física nem ao roteador local.
+* ✅ **DNS forçado no Gateway:** Evita vazamentos de consultas DNS (*DNS Leaks*) fora do túnel criptografado.
+* ✅ **Sem NAT direto no Kali:** Reduz o risco de falha humana ou vazamento acidental de tráfego.
+* ✅ **Senhas padrão alteradas:** Altere imediatamente as credenciais padrão no Kali (`passwd`) e no Whonix-Gateway (`sudo passwd user`).
+
