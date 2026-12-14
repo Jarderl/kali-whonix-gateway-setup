@@ -2,7 +2,7 @@
 
 Roteamento anônimo forçando **100% do tráfego do Kali Linux** pela **Rede Tor** através do **Whonix-Gateway**, evitando vazamentos de IP real e DNS.
 
-![Arquitetura Kali Linux + Whonix Gateway](arquitetura.jpg)
+[Arquitetura Kali Linux + Whonix Gateway](arquitetura.jpg)
 
 ---
 
