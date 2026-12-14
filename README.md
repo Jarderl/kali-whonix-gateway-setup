@@ -78,7 +78,7 @@ Antes de iniciar, baixe o virtualizador e as imagens oficiais das Máquinas Virt
 
 ---
 
-### 3️⃣ Terceiro: Instalar o Tor Browser no Kali Linux
+### 3️⃣ Terceiro: Instalar o Tor Browser no Kali Linux ( NÃO É NECESSÁRIO, PODE USAR O FIREFOX)
 
 Com o Kali já roteando pela rede interna do Whonix-Gateway, instale e execute o instalador oficial do **Tor Browser**:
 
